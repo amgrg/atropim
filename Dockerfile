@@ -86,9 +86,8 @@ WORKDIR /var/www/html
 ARG SKELETON_VARIANT=pim-no-demo
 RUN rm -rf /var/www/html && \
     git clone --depth 1 "https://github.com/atrocore/skeleton-${SKELETON_VARIANT}.git" /var/www/html && \
-    php composer.phar self-update 2>/dev/null || true && \
-    php composer.phar install --no-interaction --no-progress 2>/dev/null \
-        || php composer.phar update --no-interaction --no-progress
+    (php composer.phar self-update 2>/dev/null || true) && \
+    php composer.phar update --no-interaction --no-progress
 
 # ---------------------------------------------------------------------------
 # Entrypoint + DB configuration helper
