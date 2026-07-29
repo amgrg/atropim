@@ -78,16 +78,20 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
     COMPOSER_MEMORY_LIMIT=-1 \
     APP_DIR=/var/www/html
 
-WORKDIR /var/www/html
-
 # Clone the PIM skeleton (no demo data) and pull in AtroCore + the PIM/import/
 # export modules via the composer.phar that ships with the skeleton.
 # SKELETON_VARIANT can be overridden at build time, e.g. "pim" for demo data.
+# NOTE: work from /var/www (the parent), because removing /var/www/html while
+# it is the current working directory breaks the shell ("Unable to read
+# current working directory").
 ARG SKELETON_VARIANT=pim-no-demo
+WORKDIR /var/www
 RUN rm -rf /var/www/html && \
-    git clone --depth 1 "https://github.com/atrocore/skeleton-${SKELETON_VARIANT}.git" /var/www/html && \
+    git clone --depth 1 "https://github.com/atrocore/skeleton-${SKELETON_VARIANT}.git" html && \
+    cd html && \
     (php composer.phar self-update 2>/dev/null || true) && \
     php composer.phar update --no-interaction --no-progress
+WORKDIR /var/www/html
 
 # ---------------------------------------------------------------------------
 # Entrypoint + DB configuration helper
