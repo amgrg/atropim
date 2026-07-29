@@ -79,4 +79,4 @@ $config->set('useChromeNoSandbox', true);
 
 $config->save();
 
-fwrite(STDERR, "[configure-db] Database configuration written for host '{$host}', db '{$name}'.\n");
+fwrite(STDOUT, "[configure-db] Database configuration written for host '{$host}', db '{$name}'.\n");

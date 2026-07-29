@@ -66,7 +66,10 @@ RUN { \
 # ---------------------------------------------------------------------------
 # Apache configuration
 # ---------------------------------------------------------------------------
-RUN a2enmod rewrite headers \
+# Force exactly one MPM: mod_php requires prefork, and the image can end up
+# with both mpm_prefork and mpm_event loaded ("More than one MPM loaded").
+RUN a2dismod mpm_event mpm_worker 2>/dev/null || true \
+    && a2enmod mpm_prefork rewrite headers \
     && a2dissite 000-default
 COPY docker/atrocore.conf /etc/apache2/sites-available/atrocore.conf
 RUN a2ensite atrocore
